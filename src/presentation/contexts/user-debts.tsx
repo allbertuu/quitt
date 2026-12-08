@@ -3,7 +3,6 @@ import {
   DebtWithoutId,
   DebtWithoutIdUpdatePayload,
 } from "@/application/ports/debt-repository";
-import { supabaseClient } from "@/infra/supabase/client";
 import { SupabaseDebtRepository } from "@/infra/supabase/supabase-debt-repository";
 import {
   QueryObserverResult,
@@ -39,7 +38,7 @@ export const UserDebtsContext = createContext({} as UserDebts);
 
 export function UserDebtsProvider({ children }: { children: React.ReactNode }) {
   const queryClient = useQueryClient();
-  const debtRepository = new SupabaseDebtRepository(supabaseClient);
+  const debtRepository = new SupabaseDebtRepository();
 
   const userDebtsQuery = useQuery({
     queryKey: ["debts"],

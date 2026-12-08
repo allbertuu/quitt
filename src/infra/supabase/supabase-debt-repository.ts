@@ -3,16 +3,14 @@ import {
   DebtRepository,
   DebtWithoutIdUpdatePayload,
 } from "@/application/ports/debt-repository";
-import { SupabaseClient } from "@supabase/supabase-js";
+import { supabaseClient } from "./client";
 
 export class SupabaseDebtRepository implements DebtRepository {
-  constructor(private readonly client: SupabaseClient) {}
-
   async update(
     debtId: Debt["id"],
     payload: DebtWithoutIdUpdatePayload,
   ): Promise<void> {
-    const { error } = await this.client
+    const { error } = await supabaseClient
       .from("debts")
       .update(payload)
       .eq("id", debtId);
@@ -23,7 +21,7 @@ export class SupabaseDebtRepository implements DebtRepository {
   }
 
   async deleteById(id: Debt["id"]): Promise<void> {
-    const { error } = await this.client.from("debts").delete().eq("id", id);
+    const { error } = await supabaseClient.from("debts").delete().eq("id", id);
 
     if (error) {
       throw new Error(error.message);
@@ -31,7 +29,7 @@ export class SupabaseDebtRepository implements DebtRepository {
   }
 
   async create(newDebt: Omit<Debt, "id">): Promise<void> {
-    const { error } = await this.client.from("debts").insert(newDebt);
+    const { error } = await supabaseClient.from("debts").insert(newDebt);
 
     if (error) {
       throw new Error(error.message);
@@ -39,7 +37,7 @@ export class SupabaseDebtRepository implements DebtRepository {
   }
 
   async listAll(): Promise<Debt[]> {
-    const { data, error } = await this.client.from("debts").select();
+    const { data, error } = await supabaseClient.from("debts").select();
 
     if (error) {
       throw new Error(error.message);
