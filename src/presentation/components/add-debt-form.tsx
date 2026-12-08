@@ -34,21 +34,20 @@ export function AddDebtForm({ onSuccess }: AddDebtFormProps) {
   ];
 
   function handleSubmitForm(data: ZodAddDebtFormSchema) {
-    createDebt.mutate(
-      {
-        name: data.name,
-        category: data.category || null,
-        interest: data.interest ? Number(data.interest) : null,
-        total_value: Number(data.totalValue),
-        is_paid: false,
+    const newDebt = {
+      name: data.name,
+      category: data.category || null,
+      interest: data.interest ? Number(data.interest) : null,
+      total_value: Number(data.totalValue),
+      is_paid: false,
+    };
+
+    createDebt.mutate(newDebt, {
+      onSuccess: onSuccess,
+      onError: () => {
+        setIsErrorModalOpen(true);
       },
-      {
-        onSuccess: onSuccess,
-        onError: () => {
-          setIsErrorModalOpen(true);
-        },
-      },
-    );
+    });
   }
 
   const apiError = createDebt.error;
