@@ -1,14 +1,11 @@
-import {
-  Debt,
-  DebtRepository,
-  DebtWithoutIdUpdatePayload,
-} from "@/application/ports/debt-repository";
+import { DebtRepository, UpdateDebtPayload } from "@/domain/repositories/debt-repository";
 import { supabaseClient } from "./client";
+import { Debt } from "@/domain/entities/debt";
 
 export class SupabaseDebtRepository implements DebtRepository {
   async update(
     debtId: Debt["id"],
-    payload: DebtWithoutIdUpdatePayload,
+    payload: UpdateDebtPayload,
   ): Promise<void> {
     const { error } = await supabaseClient
       .from("debts")

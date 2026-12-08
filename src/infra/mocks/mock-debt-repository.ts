@@ -1,9 +1,8 @@
+import { Debt } from "@/domain/entities/debt";
 import {
-  Debt,
-  DebtId,
   DebtRepository,
-  DebtWithoutIdUpdatePayload,
-} from "@/application/ports/debt-repository";
+  UpdateDebtPayload,
+} from "@/domain/repositories/debt-repository";
 
 export let DEBTS: Debt[] = [
   {
@@ -41,7 +40,7 @@ export let DEBTS: Debt[] = [
 ];
 
 export class MockDebtRepository implements DebtRepository {
-  update(id: DebtId, payload: DebtWithoutIdUpdatePayload): Promise<void> {
+  update(id: Debt["id"], payload: UpdateDebtPayload): Promise<void> {
     return new Promise((resolve, reject) => {
       setTimeout(() => {
         const foundDebtIdx = DEBTS.findIndex((debt) => debt.id === id);

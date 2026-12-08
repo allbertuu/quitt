@@ -1,8 +1,5 @@
-import {
-  Debt,
-  DebtWithoutId,
-  DebtWithoutIdUpdatePayload,
-} from "@/application/ports/debt-repository";
+import { Debt } from "@/domain/entities/debt";
+import { UpdateDebtPayload } from "@/domain/repositories/debt-repository";
 import { SupabaseDebtRepository } from "@/infra/supabase/supabase-debt-repository";
 import {
   QueryObserverResult,
@@ -19,13 +16,13 @@ interface UserDebts {
   isPending: boolean;
   error: string | null;
   deleteDebt: UseMutationResult<void, Error, number, unknown>;
-  createDebt: UseMutationResult<void, Error, DebtWithoutId, unknown>;
+  createDebt: UseMutationResult<void, Error, Omit<Debt, "id">, unknown>;
   updateDebt: UseMutationResult<
     void,
     Error,
     {
       id: number;
-      payload: DebtWithoutIdUpdatePayload;
+      payload: UpdateDebtPayload;
     },
     unknown
   >;
@@ -54,20 +51,15 @@ export function UserDebtsProvider({ children }: { children: React.ReactNode }) {
   });
 
   const createDebtMutation = useMutation({
-    mutationFn: (newDebt: DebtWithoutId) => debtRepository.create(newDebt),
+    mutationFn: (newDebt: Omit<Debt, "id">) => debtRepository.create(newDebt),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["debts"] });
     },
   });
 
   const updateDebtMutation = useMutation({
-    mutationFn: ({
-      id,
-      payload,
-    }: {
-      id: number;
-      payload: DebtWithoutIdUpdatePayload;
-    }) => debtRepository.update(id, payload),
+    mutationFn: ({ id, payload }: { id: number; payload: UpdateDebtPayload }) =>
+      debtRepository.update(id, payload),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["debts"] });
     },
