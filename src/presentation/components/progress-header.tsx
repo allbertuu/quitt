@@ -1,28 +1,17 @@
-import { useUserDebts } from "@/presentation/hooks/use-user-debts";
 import { formatCurrency } from "@/utils/format-currency";
-import { useMemo } from "react";
 import { Text, View } from "react-native";
 
-export function ProgressHeader() {
-  const { debts } = useUserDebts();
+interface ProgressHeaderProps {
+  totalPaid: number;
+  totalRemaining: number;
+  progressPercentage: number;
+}
 
-  const totalDebts = useMemo(() => {
-    return debts.reduce(
-      (acc, debt) => acc + (Number(debt.total_value) || 0),
-      0,
-    );
-  }, [debts]);
-
-  const totalDebtsPaid = useMemo(() => {
-    return debts.reduce((acc, debt) => {
-      return debt.is_paid ? acc + (Number(debt.total_value) || 0) : acc;
-    }, 0);
-  }, [debts]);
-
-  const remainingDebt = Math.max(0, totalDebts - totalDebtsPaid);
-  const progressPercentage =
-    totalDebts > 0 ? Math.min(100, (totalDebtsPaid / totalDebts) * 100) : 0;
-
+export function ProgressHeader({
+  totalPaid,
+  totalRemaining,
+  progressPercentage,
+}: ProgressHeaderProps) {
   return (
     <View className="mb-6">
       {/* Card Principal */}
@@ -57,7 +46,7 @@ export function ProgressHeader() {
               Já quitado
             </Text>
             <Text className="text-2xl font-bold text-emerald-600 dark:text-emerald-400">
-              {formatCurrency(totalDebtsPaid)}
+              {formatCurrency(totalPaid)}
             </Text>
           </View>
 
@@ -66,7 +55,7 @@ export function ProgressHeader() {
               Ainda resta
             </Text>
             <Text className="text-xl font-bold text-foreground dark:text-white/90">
-              {formatCurrency(remainingDebt)}
+              {formatCurrency(totalRemaining)}
             </Text>
           </View>
         </View>
