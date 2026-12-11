@@ -4,7 +4,6 @@ import {
   trophyIcon,
 } from "@/presentation/components/icons";
 import { Modal } from "@/presentation/components/ui/modal";
-import { useUserDebts } from "@/presentation/hooks/use-user-debts";
 import { formatCurrency } from "@/utils/format-currency";
 import { formatPercentage } from "@/utils/format-percentage";
 import { Host, Icon } from "@expo/ui";
@@ -22,6 +21,8 @@ interface UserDebtItemProps {
   isRefreshing: boolean;
   isFirstItem: boolean;
   isPaid: boolean;
+  onDeleteDebt: (id: number) => Promise<void>;
+  onUpdateDebt: (id: number, isPaid: boolean) => Promise<void>;
 }
 
 export function UserDebtItem({
@@ -33,6 +34,8 @@ export function UserDebtItem({
   isRefreshing,
   isFirstItem,
   isPaid,
+  onDeleteDebt,
+  onUpdateDebt,
 }: UserDebtItemProps) {
   const interestPercentage = formatPercentage(interest);
   const formattedTotalValue = formatCurrency(totalValue);
@@ -108,10 +111,17 @@ export function UserDebtItem({
 
         <View className="flex-row gap-2 self-center items-center pr-2">
           <MoreActionsDropdown>
-            <DeleteAction debtId={id} debtName={name} />
+            <DeleteAction
+              debtName={name}
+              onDelete={() => onDeleteDebt(id)}
+            />
           </MoreActionsDropdown>
 
-          <PayAction debtName={name} debtIsPaid={isPaid} debtId={id} />
+          <PayAction
+            debtName={name}
+            debtIsPaid={isPaid}
+            onUpdate={() => onUpdateDebt(id, !isPaid)}
+          />
         </View>
       </View>
     </View>
@@ -145,21 +155,26 @@ function MoreActionsDropdown({ children }: { children: React.ReactNode }) {
 
 interface DeleteActionProps {
   debtName: string;
-  debtId: number;
+  onDelete: () => Promise<void>;
 }
 
-function DeleteAction({ debtId, debtName }: DeleteActionProps) {
+function DeleteAction({ onDelete, debtName }: DeleteActionProps) {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isErrorModalOpen, setIsErrorModalOpen] = useState(false);
-  const { deleteDebt } = useUserDebts();
-  const apiError = deleteDebt.error;
+  const [errorMessage, setErrorMessage] = useState<string>();
 
-  function handleConfirmDelete() {
-    deleteDebt.mutate(debtId, {
-      onError: () => {
-        setIsErrorModalOpen(true);
-      },
-    });
+  async function handleConfirmDelete() {
+    try {
+      await onDelete();
+      setIsModalOpen(false);
+      setIsErrorModalOpen(false);
+      setErrorMessage(undefined);
+    } catch (error) {
+      setErrorMessage(
+        error instanceof Error ? error.message : "Não foi possível excluir a dívida.",
+      );
+      setIsErrorModalOpen(true);
+    }
   }
 
   return (
@@ -175,7 +190,7 @@ function DeleteAction({ debtId, debtName }: DeleteActionProps) {
       />
 
       <ErrorModal
-        errorMessage={apiError?.message}
+        errorMessage={errorMessage}
         isPossibleTryAgain
         onTryAgain={handleConfirmDelete}
         open={isErrorModalOpen}
@@ -192,27 +207,30 @@ function DeleteAction({ debtId, debtName }: DeleteActionProps) {
 }
 
 interface PayActionProps {
-  debtId: number;
   debtName: string;
   debtIsPaid: boolean;
+  onUpdate: () => Promise<void>;
 }
 
-function PayAction({ debtId, debtName, debtIsPaid }: PayActionProps) {
+function PayAction({ debtName, debtIsPaid, onUpdate }: PayActionProps) {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isErrorModalOpen, setIsErrorModalOpen] = useState(false);
-  const [error, setError] = useState<string | undefined>();
-  const { updateDebt } = useUserDebts();
+  const [errorMessage, setErrorMessage] = useState<string>();
 
-  function handleConfirmPay() {
-    updateDebt.mutate(
-      { id: debtId, payload: { is_paid: !debtIsPaid } },
-      {
-        onError: (e) => {
-          setIsErrorModalOpen(true);
-          setError(e.message);
-        },
-      },
-    );
+  async function handleConfirmPay() {
+    try {
+      await onUpdate();
+      setIsModalOpen(false);
+      setIsErrorModalOpen(false);
+      setErrorMessage(undefined);
+    } catch (error) {
+      setErrorMessage(
+        error instanceof Error
+          ? error.message
+          : "Não foi possível atualizar o pagamento da dívida.",
+      );
+      setIsErrorModalOpen(true);
+    }
   }
 
   return (
@@ -237,7 +255,7 @@ function PayAction({ debtId, debtName, debtIsPaid }: PayActionProps) {
       />
 
       <ErrorModal
-        errorMessage={error}
+        errorMessage={errorMessage}
         isPossibleTryAgain
         onTryAgain={handleConfirmPay}
         open={isErrorModalOpen}

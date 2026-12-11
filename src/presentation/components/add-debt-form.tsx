@@ -1,31 +1,36 @@
-import {
-  zodAddDebtFormSchema,
-  ZodAddDebtFormSchema,
-} from "@/infra/zod/add-debt-form-schema";
-import { zodResolver } from "@/infra/zod/resolver";
 import { Picker } from "@/presentation/components/ui/picker";
 import { TextInput } from "@/presentation/components/ui/text-input";
-import { useUserDebts } from "@/presentation/hooks/use-user-debts";
 import { Button, Column, Row } from "@expo/ui";
-import { useState } from "react";
-import { Controller, useForm } from "react-hook-form";
 import { ErrorModal } from "./ui/error-modal";
 
-interface AddDebtFormProps {
-  onSuccess: () => void;
+export interface AddDebtFormValues {
+  name: string;
+  category: string;
+  interest: string;
+  totalValue: string;
 }
 
-export function AddDebtForm({ onSuccess }: AddDebtFormProps) {
-  const {
-    control,
-    handleSubmit,
-    reset: resetForm,
-  } = useForm<ZodAddDebtFormSchema>({
-    resolver: zodResolver(zodAddDebtFormSchema),
-  });
-  const { createDebt } = useUserDebts();
-  const [isErrorModalOpen, setIsErrorModalOpen] = useState(false);
+interface AddDebtFormProps {
+  values: AddDebtFormValues;
+  errors: Partial<Record<keyof AddDebtFormValues, string>>;
+  onChange: (field: keyof AddDebtFormValues, value: string) => void;
+  onSubmit: () => void;
+  onReset: () => void;
+  isPending: boolean;
+  errorMessage?: string;
+  onDismissError: () => void;
+}
 
+export function AddDebtForm({
+  values,
+  errors,
+  onChange,
+  onSubmit,
+  onReset,
+  isPending,
+  errorMessage,
+  onDismissError,
+}: AddDebtFormProps) {
   const CATEGORIES = [
     { label: "Cartão de Crédito", value: "Cartão de Crédito" },
     { label: "Cheque especial", value: "Cheque especial" },
@@ -33,107 +38,62 @@ export function AddDebtForm({ onSuccess }: AddDebtFormProps) {
     { label: "Outros", value: "Outros" },
   ];
 
-  function handleSubmitForm(data: ZodAddDebtFormSchema) {
-    const newDebt = {
-      name: data.name,
-      category: data.category || null,
-      interest: data.interest ? Number(data.interest) : null,
-      total_value: Number(data.totalValue),
-      is_paid: false,
-    };
-
-    createDebt.mutate(newDebt, {
-      onSuccess: onSuccess,
-      onError: () => {
-        setIsErrorModalOpen(true);
-      },
-    });
-  }
-
-  const apiError = createDebt.error;
-  const isPending = createDebt.isPending;
-
   return (
     <>
       <Column spacing={4}>
-        <Controller
-          control={control}
-          name="name"
-          render={({ field, fieldState }) => (
-            <TextInput
-              label="Nome da dívida"
-              placeholder="Ex.: Cartão Nubank"
-              onChangeText={field.onChange}
-              onBlur={field.onBlur}
-              value={field.value}
-              errorMessage={fieldState.error?.message}
-            />
-          )}
+        <TextInput
+          label="Nome da dívida"
+          placeholder="Ex.: Cartão Nubank"
+          onChangeText={(value) => onChange("name", value)}
+          value={values.name}
+          errorMessage={errors.name}
         />
 
-        <Controller
-          control={control}
-          name="category"
-          render={({ field, fieldState }) => (
-            <Picker
-              options={CATEGORIES}
-              selectedValue={field.value || ""}
-              onValueChange={field.onChange}
-              label="Categoria da dívida"
-              errorMessage={fieldState.error?.message}
-            />
-          )}
+        <Picker
+          options={CATEGORIES}
+          selectedValue={values.category || ""}
+          onValueChange={(value) => onChange("category", String(value))}
+          label="Categoria da dívida"
+          errorMessage={errors.category}
         />
 
-        <Controller
-          control={control}
-          name="interest"
-          render={({ field, fieldState }) => (
-            <TextInput
-              label="Taxa de juros mensal (se houver)"
-              placeholder="Ex.: 17.5"
-              keyboardType="number-pad"
-              onChangeText={field.onChange}
-              onBlur={field.onBlur}
-              value={field.value}
-              errorMessage={fieldState.error?.message}
-              helperText="Troque a vírgula por ponto. Ex.: 17,5% -> 17.5"
-            />
-          )}
+        <TextInput
+          label="Taxa de juros mensal (se houver)"
+          placeholder="Ex.: 17.5"
+          keyboardType="number-pad"
+          onChangeText={(value) => onChange("interest", value)}
+          value={values.interest}
+          errorMessage={errors.interest}
+          helperText="Troque a vírgula por ponto. Ex.: 17,5% -> 17.5"
         />
 
-        <Controller
-          control={control}
-          name="totalValue"
-          render={({ field, fieldState }) => (
-            <TextInput
-              label="Valor total da dívida"
-              placeholder="Ex.: 100.50"
-              keyboardType="number-pad"
-              onChangeText={field.onChange}
-              onBlur={field.onBlur}
-              value={field.value}
-              errorMessage={fieldState.error?.message}
-              helperText="Separe os centavos por ponto. Ex.: 100,50 -> 100.50"
-            />
-          )}
+        <TextInput
+          label="Valor total da dívida"
+          placeholder="Ex.: 100.50"
+          keyboardType="number-pad"
+          onChangeText={(value) => onChange("totalValue", value)}
+          value={values.totalValue}
+          errorMessage={errors.totalValue}
+          helperText="Separe os centavos por ponto. Ex.: 100,50 -> 100.50"
         />
 
         <Row spacing={8}>
-          <Button label="Limpar" variant="outlined" onPress={resetForm} />
+          <Button label="Limpar" variant="outlined" onPress={onReset} />
 
           <Button
             label="Enviar"
-            onPress={handleSubmit(handleSubmitForm)}
+            onPress={onSubmit}
             disabled={isPending}
           />
         </Row>
       </Column>
 
       <ErrorModal
-        errorMessage={apiError?.message}
-        open={isErrorModalOpen}
-        onClose={() => setIsErrorModalOpen(false)}
+        errorMessage={errorMessage}
+        isPossibleTryAgain
+        onTryAgain={onSubmit}
+        open={Boolean(errorMessage)}
+        onClose={onDismissError}
       />
     </>
   );

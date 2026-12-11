@@ -1,8 +1,6 @@
-import { Debt } from "@/application/ports/debt-repository";
 import { EmptyMessageCard } from "@/presentation/components/empty-message-card";
 import { ErrorMessageCard } from "@/presentation/components/error-message-card";
 import { UserDebtItem } from "@/presentation/components/user-debt-item";
-import { useUserDebts } from "@/presentation/hooks/use-user-debts";
 import { Host, Icon } from "@expo/ui";
 import { cn } from "cn";
 import { useMemo, useState } from "react";
@@ -10,11 +8,34 @@ import { FlatList, Text, TouchableOpacity, View } from "react-native";
 import { sortIcon } from "./icons";
 import { Button } from "./ui/button";
 
-type SortableDebtOptions = keyof Pick<Debt, "interest" | "total_value">;
+interface DebtListItem {
+  id: number;
+  name: string;
+  category: string | null;
+  interest: number | null;
+  totalValue: number;
+  isPaid: boolean;
+}
 
-export function UserDebtsList() {
-  const { debts, isPending, error, refetch } = useUserDebts();
+type SortableDebtOptions = "interest" | "totalValue";
 
+interface UserDebtsListProps {
+  debts: DebtListItem[];
+  isPending: boolean;
+  error: string | null;
+  onRetry: () => void | Promise<unknown>;
+  onDeleteDebt: (id: number) => Promise<void>;
+  onUpdateDebt: (id: number, isPaid: boolean) => Promise<void>;
+}
+
+export function UserDebtsList({
+  debts,
+  isPending,
+  error,
+  onRetry,
+  onDeleteDebt,
+  onUpdateDebt,
+}: UserDebtsListProps) {
   const [sortBy, setSortBy] = useState<SortableDebtOptions>("interest");
   const [sortOrder, setSortOrder] = useState<"asc" | "desc">("desc");
 
@@ -24,23 +45,17 @@ export function UserDebtsList() {
 
   const sortedData = useMemo(() => {
     return [...debts].sort((a, b) => {
-      // 1. Prioriza dívidas não pagas (is_paid === false vem antes de true)
-      const isPaidA = a.is_paid;
-      const isPaidB = b.is_paid;
-
-      if (isPaidA !== isPaidB) {
-        return isPaidA ? 1 : -1;
+      if (a.isPaid !== b.isPaid) {
+        return a.isPaid ? 1 : -1;
       }
 
       const valueA = a[sortBy];
       const valueB = b[sortBy];
 
-      // 2. Dentro do mesmo grupo (pagas ou não pagas), joga valores nulos para o final
       if (valueA == null && valueB == null) return 0;
       if (valueA == null) return 1;
       if (valueB == null) return -1;
 
-      // 3. Ordenação normal pelo critério escolhido
       if (sortOrder === "asc") {
         return valueA - valueB;
       } else {
@@ -49,10 +64,10 @@ export function UserDebtsList() {
     });
   }, [debts, sortBy, sortOrder]);
 
-  const numberOfDebtsPaid = debts.filter((debt) => !debt.is_paid).length;
+  const numberOfDebtsRemaining = debts.filter((debt) => !debt.isPaid).length;
 
   if (error) {
-    return <ErrorMessageCard onTryAgain={refetch}>{error}</ErrorMessageCard>;
+    return <ErrorMessageCard onTryAgain={onRetry}>{error}</ErrorMessageCard>;
   }
 
   return (
@@ -63,8 +78,8 @@ export function UserDebtsList() {
         </Text>
 
         <Text className="text-muted-foreground text-base dark:text-white/60">
-          {numberOfDebtsPaid} restante
-          {numberOfDebtsPaid > 1 && "s"}
+          {numberOfDebtsRemaining} restante
+          {numberOfDebtsRemaining > 1 && "s"}
         </Text>
       </View>
 
@@ -86,11 +101,11 @@ export function UserDebtsList() {
 
           <SortButton
             label="Bola de neve (total)"
-            targetSortBy="total_value"
+            targetSortBy="totalValue"
             currentSortBy={sortBy}
             onPress={() => {
               setSortOrder("asc");
-              setSortBy("total_value");
+              setSortBy("totalValue");
             }}
           />
 
@@ -111,18 +126,18 @@ export function UserDebtsList() {
             name={debt.name}
             category={debt.category}
             interest={debt.interest}
-            totalValue={debt.total_value}
-            isPaid={debt.is_paid}
+            totalValue={debt.totalValue}
+            isPaid={debt.isPaid}
             isRefreshing={isPending}
             isFirstItem={index === 0}
+            onDeleteDebt={onDeleteDebt}
+            onUpdateDebt={onUpdateDebt}
           />
         )}
         keyExtractor={(debt) => String(debt.id)}
         contentContainerClassName="pb-6 pt-2"
         ListEmptyComponent={<EmptyMessageCard />}
-        onRefresh={() => {
-          refetch();
-        }}
+        onRefresh={onRetry}
         refreshing={isPending}
         initialNumToRender={6}
       />
