@@ -1,7 +1,6 @@
 import { Picker } from "@/presentation/components/ui/picker";
 import { TextInput } from "@/presentation/components/ui/text-input";
 import { Button, Column, Row } from "@expo/ui";
-import { ErrorModal } from "./ui/error-modal";
 
 export interface AddDebtFormValues {
   name: string;
@@ -17,8 +16,6 @@ interface AddDebtFormProps {
   onSubmit: () => void;
   onReset: () => void;
   isPending: boolean;
-  errorMessage?: string;
-  onDismissError: () => void;
 }
 
 export function AddDebtForm({
@@ -28,8 +25,6 @@ export function AddDebtForm({
   onSubmit,
   onReset,
   isPending,
-  errorMessage,
-  onDismissError,
 }: AddDebtFormProps) {
   const CATEGORIES = [
     { label: "Cartão de Crédito", value: "Cartão de Crédito" },
@@ -80,21 +75,9 @@ export function AddDebtForm({
         <Row spacing={8}>
           <Button label="Limpar" variant="outlined" onPress={onReset} />
 
-          <Button
-            label="Enviar"
-            onPress={onSubmit}
-            disabled={isPending}
-          />
+          <Button label="Enviar" onPress={onSubmit} disabled={isPending} />
         </Row>
       </Column>
-
-      <ErrorModal
-        errorMessage={errorMessage}
-        isPossibleTryAgain
-        onTryAgain={onSubmit}
-        open={Boolean(errorMessage)}
-        onClose={onDismissError}
-      />
     </>
   );
 }

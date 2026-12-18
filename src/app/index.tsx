@@ -1,18 +1,19 @@
-import { AddDebtBottomSheet } from "@/presentation/components/add-debt-bottom-sheet";
-import { AddDebtButton } from "@/presentation/components/add-debt-button";
-import { ProgressHeader } from "@/presentation/components/progress-header";
-import {
-  AddDebtForm,
-  type AddDebtFormValues,
-} from "@/presentation/components/add-debt-form";
-import { UserDebtsList } from "@/presentation/components/user-debts-list";
-import { UserDebtsProvider } from "@/presentation/contexts/user-debts";
-import { useUserDebts } from "@/presentation/hooks/use-user-debts";
 import {
   zodAddDebtFormSchema,
   type ZodAddDebtFormSchema,
 } from "@/infra/zod/add-debt-form-schema";
 import { zodResolver } from "@/infra/zod/resolver";
+import { AddDebtBottomSheet } from "@/presentation/components/add-debt-bottom-sheet";
+import { AddDebtButton } from "@/presentation/components/add-debt-button";
+import {
+  AddDebtForm,
+  type AddDebtFormValues,
+} from "@/presentation/components/add-debt-form";
+import { ProgressHeader } from "@/presentation/components/progress-header";
+import { ErrorModal } from "@/presentation/components/ui/error-modal";
+import { UserDebtsList } from "@/presentation/components/user-debts-list";
+import { UserDebtsProvider } from "@/presentation/contexts/user-debts";
+import { useUserDebts } from "@/presentation/hooks/use-user-debts";
 import { useMemo, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { StatusBar, Text, View } from "react-native";
@@ -89,8 +90,7 @@ function HomeContent() {
     return {
       totalPaid: paid,
       totalRemaining: Math.max(0, total - paid),
-      progressPercentage:
-        total > 0 ? Math.min(100, (paid / total) * 100) : 0,
+      progressPercentage: total > 0 ? Math.min(100, (paid / total) * 100) : 0,
     };
   }, [debts]);
 
@@ -168,10 +168,16 @@ function HomeContent() {
           onSubmit={submitDebt}
           onReset={resetForm}
           isPending={createDebt.isPending}
-          errorMessage={createDebt.error?.message}
-          onDismissError={() => createDebt.reset()}
         />
       </AddDebtBottomSheet>
+
+      <ErrorModal
+        errorMessage={createDebt.error?.message}
+        isPossibleTryAgain
+        onTryAgain={submitDebt}
+        open={Boolean(createDebt.error?.message)}
+        onClose={() => createDebt.reset()}
+      />
     </SafeAreaView>
   );
 }
