@@ -16,7 +16,7 @@ import { UserDebtsProvider } from "@/presentation/contexts/user-debts";
 import { useUserDebts } from "@/presentation/hooks/use-user-debts";
 import { useMemo, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
-import { StatusBar, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function Home() {
@@ -127,8 +127,6 @@ function HomeContent() {
 
   return (
     <SafeAreaView className="flex-1 bg-zinc-100 dark:bg-zinc-900 px-8 pb-2 pt-8">
-      <StatusBar animated={true} barStyle="dark-content" />
-
       <View className="flex-row gap-2 w-full justify-center mt-2 mb-8">
         <Text className="text-2xl text-emerald-700 dark:text-emerald-600 italic font-bold">
           Quitt
