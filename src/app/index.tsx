@@ -134,8 +134,8 @@ function HomeContent() {
           Quitt
         </Text>
         <View className="h-full w-[1px] bg-emerald-800 rotate-12" />
-        <Text className="text-lg text-muted-foreground dark:text-white/70">
-          Apenas uma <Text className="font-semibold">questão de tempo</Text>.
+        <Text className="mt-0.5 text-lg text-muted-foreground dark:text-white/70">
+          Seu caminho para liberdade
         </Text>
       </View>
 

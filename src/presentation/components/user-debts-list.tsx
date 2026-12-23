@@ -136,7 +136,7 @@ export function UserDebtsList({
           />
 
           <SortButton
-            label={`Bola de neve\n(motivadora)`}
+            label={`Bola de neve\n(recompensadora)`}
             targetSortBy="totalValue"
             currentSortBy={sortBy}
             onPress={() => {
@@ -176,7 +176,7 @@ function SortButton({
       }
       onPress={onPress}
       label={label}
-      size="md"
+      size="sm"
     />
   );
 }
