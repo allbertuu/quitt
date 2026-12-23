@@ -21,9 +21,11 @@ export function Button({
   return (
     <TouchableOpacity
       {...rest}
-      className={`flex-1 rounded-lg items-center justify-center ${sizes[size]} ${rest.className}`}
+      className={`rounded-lg items-center justify-center px-2 ${sizes[size]} ${rest.className}`}
     >
-      <Text className={`font-semibold text-base ${labelStyle}`}>{label}</Text>
+      <Text className={`font-semibold text-base text-center ${labelStyle}`}>
+        {label}
+      </Text>
     </TouchableOpacity>
   );
 }

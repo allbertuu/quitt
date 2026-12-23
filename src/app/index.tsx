@@ -127,9 +127,9 @@ function HomeContent() {
 
   return (
     <SafeAreaView className="flex-1 bg-zinc-100 dark:bg-zinc-900 px-8 pb-2 pt-8">
-      <StatusBar animated={true} barStyle="default" />
+      <StatusBar animated={true} barStyle="dark-content" />
 
-      <View className="flex-row gap-2 w-full justify-center mb-8">
+      <View className="flex-row gap-2 w-full justify-center mt-2 mb-8">
         <Text className="text-2xl text-emerald-700 dark:text-emerald-600 italic font-bold">
           Quitt
         </Text>

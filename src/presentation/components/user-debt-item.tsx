@@ -111,10 +111,7 @@ export function UserDebtItem({
 
         <View className="flex-row gap-2 self-center items-center pr-2">
           <MoreActionsDropdown>
-            <DeleteAction
-              debtName={name}
-              onDelete={() => onDeleteDebt(id)}
-            />
+            <DeleteAction debtName={name} onDelete={() => onDeleteDebt(id)} />
           </MoreActionsDropdown>
 
           <PayAction
@@ -171,7 +168,9 @@ function DeleteAction({ onDelete, debtName }: DeleteActionProps) {
       setErrorMessage(undefined);
     } catch (error) {
       setErrorMessage(
-        error instanceof Error ? error.message : "Não foi possível excluir a dívida.",
+        error instanceof Error
+          ? error.message
+          : "Não foi possível excluir a dívida.",
       );
       setIsErrorModalOpen(true);
     }
@@ -238,17 +237,13 @@ function PayAction({ debtName, debtIsPaid, onUpdate }: PayActionProps) {
       <Modal
         open={isModalOpen}
         onClose={() => setIsModalOpen(false)}
-        title={
-          debtIsPaid
-            ? "Desejo de desfazer o pagamento"
-            : "Confirmação de pagamento"
-        }
+        title={debtIsPaid ? "Desfazer pagamento" : "Confirmação de pagamento"}
         description={
           debtIsPaid
-            ? "Deseja desfazer o status de pago?"
-            : `Você realmente já pagou "${debtName}"?`
+            ? `Deseja desfazer o pagamento de ${debtName}?`
+            : `Você já pagou "${debtName}"?`
         }
-        confirmText={debtIsPaid ? "Sim, desfazer" : "Sim, paguei"}
+        confirmText={debtIsPaid ? "Desfazer" : "Marcar como pago"}
         confirmButtonVariant={debtIsPaid ? "destructive" : "success"}
         cancelText="Cancelar"
         onConfirm={handleConfirmPay}

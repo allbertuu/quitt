@@ -77,37 +77,14 @@ export function UserDebtsList({
           Suas dívidas
         </Text>
 
-        <Text className="text-muted-foreground text-base dark:text-white/60">
-          {numberOfDebtsRemaining} restante
-          {numberOfDebtsRemaining > 1 && "s"}
-        </Text>
-      </View>
-
-      <View className="my-2">
-        <Text className="text-base text-muted-foreground dark:text-white/60 mb-2">
-          Minha estratégia:
-        </Text>
-
-        <View className="flex-row gap-2 items-center mb-3">
-          <SortButton
-            label="Avalanche (juros)"
-            targetSortBy="interest"
-            currentSortBy={sortBy}
-            onPress={() => {
-              setSortOrder("desc");
-              setSortBy("interest");
-            }}
-          />
-
-          <SortButton
-            label="Bola de neve (total)"
-            targetSortBy="totalValue"
-            currentSortBy={sortBy}
-            onPress={() => {
-              setSortOrder("asc");
-              setSortBy("totalValue");
-            }}
-          />
+        <View
+          className="flex-row gap-2
+        "
+        >
+          <Text className="text-muted-foreground text-base dark:text-white/60">
+            {numberOfDebtsRemaining} restante
+            {numberOfDebtsRemaining > 1 && "s"}
+          </Text>
 
           {/* Botão de Direção */}
           <TouchableOpacity hitSlop={16} onPress={toggleSortOrder}>
@@ -141,6 +118,34 @@ export function UserDebtsList({
         refreshing={isPending}
         initialNumToRender={6}
       />
+
+      <View className="my-2 pr-12">
+        <Text className="text-base text-muted-foreground dark:text-white/60 mb-2">
+          Minha estratégia:
+        </Text>
+
+        <View className="flex-row items-center gap-2 mb-3">
+          <SortButton
+            label={`Avalanche\n(eficiente)`}
+            targetSortBy="interest"
+            currentSortBy={sortBy}
+            onPress={() => {
+              setSortOrder("desc");
+              setSortBy("interest");
+            }}
+          />
+
+          <SortButton
+            label={`Bola de neve\n(motivadora)`}
+            targetSortBy="totalValue"
+            currentSortBy={sortBy}
+            onPress={() => {
+              setSortOrder("asc");
+              setSortBy("totalValue");
+            }}
+          />
+        </View>
+      </View>
     </>
   );
 }
@@ -161,7 +166,7 @@ function SortButton({
   return (
     <Button
       className={cn(
-        "border border-secondary-foreground/30 dark:border-secondary/30",
+        "flex-1 border border-secondary-foreground/30 dark:border-secondary/30",
         currentSortBy === targetSortBy ? "bg-emerald-600" : "bg-transparent",
       )}
       labelStyle={
@@ -171,7 +176,7 @@ function SortButton({
       }
       onPress={onPress}
       label={label}
-      size="sm"
+      size="md"
     />
   );
 }
